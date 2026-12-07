@@ -52,6 +52,8 @@ FOREIGN = [
 
 # Сам check.py не сканируется: он содержит эти строки как образцы поиска.
 # PORTING.md не сканируется по существу дела, .gitignore и docs/ — не часть скилла.
+README_ALLOWED = {"Claude", "Claude Code"}
+
 SCANNED = [
     "SKILL.md",
     "README.md",
@@ -68,6 +70,10 @@ def scan(root):
             continue
         for line_no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             for needle in FOREIGN:
+                # README называет оригинал по имени — «версия для Claude Code» и ссылка на неё.
+                # Имя продукта там законно, имена файлов и команд — нет.
+                if rel == "README.md" and needle in README_ALLOWED:
+                    continue
                 if needle in line:
                     found.append(f"{rel}:{line_no} — {needle}")
     return found
@@ -182,6 +188,21 @@ check("`.kimi-code/`" in step15 and "home folder" in step15,
       "Step 15: не писать .kimi-code/ в домашнюю папку")
 check("## AGENTS.md" in templates and "## Что говорить Kimi дальше" in templates,
       "templates.md: разделы AGENTS.md и «Что говорить Kimi дальше»")
+
+# --- Task 5: PORTING.md и README.md ---
+
+porting = read("PORTING.md")
+readme = read("README.md")
+check(bool(porting), "есть файл PORTING.md")
+check(bool(readme), "есть файл README.md")
+for needle in ["CLAUDE.md", "settings.local.json", "/vibeboarding:start", "local.toml",
+               "Never Ask", "доверие", "AGENTS.md", "disable-model-invocation"]:
+    check(needle in porting, f"PORTING.md: в карте расхождений есть «{needle}»")
+for needle in ["/skill:vibeboarding-kimi", "~/.kimi-code/skills/vibeboarding-kimi",
+               "moonshot-ai.kimi-code", "Git for Windows", "Never Ask",
+               "https://github.com/leogodnik/vibeboarding-kimi", "PORTING.md"]:
+    check(needle in readme, f"README.md: есть «{needle}»")
+check("~/.agents/skills" not in readme, "README.md: не ставит в общую ~/.agents/skills")
 
 print()
 if errors:
