@@ -2,12 +2,12 @@
 
 Read at generation time only, after Step 16 has been answered. There are four templates here, and which of them you fill in depends on how Step 16 was answered:
 
-- **«Делаем прямо сейчас»** — three of them, in the order `## Generation` in `SKILL.md` sets: `.claude/settings.local.json` first, before anything runs a command, then `CLAUDE.md` and the human cheat sheet once `git init` and the first commit are done.
-- **«Сохраните план файлом»** — `.claude/settings.local.json`, then `## Plan file`, and that is all. `CLAUDE.md` and the cheat sheet are not written in that branch: both describe a project that does not exist yet.
+- **«Делаем прямо сейчас»** — three of them, in the order `## Generation` in `SKILL.md` sets: `.kimi-code/local.toml` first, before anything runs a command, then `CLAUDE.md` and the human cheat sheet once `git init` and the first commit are done.
+- **«Сохраните план файлом»** — `.kimi-code/local.toml`, then `## Plan file`, and that is all. `CLAUDE.md` and the cheat sheet are not written in that branch: both describe a project that does not exist yet.
 
 How to use this file:
 
-- Every heading and every sentence the user will read goes into the language picked at Step 0. File names, paths, commands, config keys and the JSON stay exactly as written here.
+- Every heading and every sentence the user will read goes into the language picked at Step 0. File names, paths, commands, config keys and the TOML stay exactly as written here.
 - The Russian text in the templates is reference wording, not literal output. Translate it into the Step 0 language, keeping the meaning, the tone and roughly the length. If Step 0 is Русский, use it as written.
 - `<angle brackets>` mark a placeholder you replace with the real value for this project. Never leave a placeholder, and never write the angle brackets into the generated file.
 - Fill every template from the interview answers. Do not ask the user anything more at this stage.
@@ -139,71 +139,122 @@ Notes on the sections:
 
 ## Permissions
 
-Written to `.claude/settings.local.json` in the project root. Create the `.claude` folder if it is not there. This file is settings, not user-facing text: nothing in it is translated.
+Written to `.kimi-code/local.toml` in the project root. Create the `.kimi-code` folder if it is not there. This file is settings, not user-facing text: nothing in it is translated.
 
-Before you write the file, confirm the `permissions` syntax — the key names, the allowed `defaultMode` values, and the `Tool(pattern)` rule form — against the current Claude Code documentation; this part of the configuration drifts between releases. If it has changed, follow the documentation instead of the template below and say so in one plain sentence in the final report. Otherwise the template is the default and is written as is.
+Before you write the file, confirm the `[[permission.rules]]` syntax — the keys `decision` and `pattern`, the allowed decisions, and the `Tool(pattern)` rule form — against the current Kimi Code documentation (the `permission` section of the configuration files page); this part of the configuration drifts between releases. If it has changed, follow the documentation instead of the template below and say so in one plain sentence in the final report. Otherwise the template is the default and is written as is.
 
 **The base**, written in every project whatever was built:
 
-```json
-{
-  "permissions": {
-    "defaultMode": "acceptEdits",
-    "allow": [
-      "Bash(open:*)",
-      "Bash(start:*)",
-      "Bash(xdg-open:*)",
-      "Bash(git init)",
-      "Bash(git config:*)",
-      "Bash(git status)",
-      "Bash(git diff:*)",
-      "Bash(git log:*)",
-      "Bash(git add:*)",
-      "Bash(git commit:*)"
-    ],
-    "deny": [
-      "Bash(rm)",
-      "Bash(rm:*)",
-      "Bash(git reset --hard)",
-      "Bash(git reset --hard:*)",
-      "Bash(git clean)",
-      "Bash(git clean:*)",
-      "Bash(git push --force:*)",
-      "Bash(git push -f:*)",
-      "Read(./.env)",
-      "Read(./.env.*)",
-      "Read(./secrets/**)",
-      "Edit(./.env*)",
-      "Write(./.env*)"
-    ],
-    "ask": [
-      "Bash(git push:*)"
-    ]
-  }
-}
+```toml
+[[permission.rules]]
+decision = "allow"
+pattern = "Write"
+
+[[permission.rules]]
+decision = "allow"
+pattern = "Edit"
+
+[[permission.rules]]
+decision = "allow"
+pattern = "Bash(open{, *, */**})"
+
+[[permission.rules]]
+decision = "allow"
+pattern = "Bash(start{, *, */**})"
+
+[[permission.rules]]
+decision = "allow"
+pattern = "Bash(xdg-open{, *, */**})"
+
+[[permission.rules]]
+decision = "allow"
+pattern = "Bash(git init{, *, */**})"
+
+[[permission.rules]]
+decision = "allow"
+pattern = "Bash(git config{, *, */**})"
+
+[[permission.rules]]
+decision = "allow"
+pattern = "Bash(git status{, *, */**})"
+
+[[permission.rules]]
+decision = "allow"
+pattern = "Bash(git diff{, *, */**})"
+
+[[permission.rules]]
+decision = "allow"
+pattern = "Bash(git log{, *, */**})"
+
+[[permission.rules]]
+decision = "allow"
+pattern = "Bash(git add{, *, */**})"
+
+[[permission.rules]]
+decision = "allow"
+pattern = "Bash(git commit{, *, */**})"
+
+[[permission.rules]]
+decision = "deny"
+pattern = "Bash(rm{, *, */**})"
+
+[[permission.rules]]
+decision = "deny"
+pattern = "Bash(git reset --hard{, *, */**})"
+
+[[permission.rules]]
+decision = "deny"
+pattern = "Bash(git clean{, *, */**})"
+
+[[permission.rules]]
+decision = "deny"
+pattern = "Bash(git push --force{, *, */**})"
+
+[[permission.rules]]
+decision = "deny"
+pattern = "Bash(git push -f{, *, */**})"
+
+[[permission.rules]]
+decision = "deny"
+pattern = "Read(./secrets/**)"
+
+[[permission.rules]]
+decision = "deny"
+pattern = "Edit(./secrets/**)"
+
+[[permission.rules]]
+decision = "deny"
+pattern = "Write(./secrets/**)"
+
+[[permission.rules]]
+decision = "ask"
+pattern = "Bash(git push{, *, */**})"
 ```
 
-**Then add to `allow` what this project actually runs, and nothing else:**
+**Then add `allow` rules for what this project actually runs, and nothing else** — each one a `[[permission.rules]]` table with `decision = "allow"`, in the same form as the base:
 
-| What was built | Added to `allow` |
+| What was built | Added as `allow` |
 | :--- | :--- |
 | Single-file shape | nothing — the base is the whole list |
-| Real app on Node.js | `"Bash(npm install:*)"`, `"Bash(npm run:*)"`, `"Bash(node:*)"` |
-| Real app on Python | `"Bash(python3:*)"`, `"Bash(pip install:*)"`, `"Bash(.venv/bin/python:*)"`, `"Bash(.venv/bin/pip:*)"` |
+| Real app on Node.js | `"Bash(npm install{, *, */**})"`, `"Bash(npm run{, *, */**})"`, `"Bash(node{, *, */**})"` |
+| Real app on Python | `"Bash(python3{, *, */**})"`, `"Bash(pip install{, *, */**})"`, `"Bash(.venv/bin/python{, *, */**})"`, `"Bash(.venv/bin/pip{, *, */**})"` |
 
 Why it is built this way (this explanation is for you, not for the user — never paste it into the project):
 
-- `deny` overrides `allow` in every mode, so the dangerous commands it names stay blocked even though the rest of the permissions are wide. It is a net, not a guarantee: a `Bash()` rule matches the command as written, so a compound line like `cd x && rm -rf y` is not caught by `Bash(rm:*)`, and a `:*` rule does not reliably cover the bare command — which is why the bare forms `Bash(rm)`, `Bash(git reset --hard)` and `Bash(git clean)` are listed alongside them. The list catches the common shapes and makes a permissive setup reasonable to hand a non-programmer; it is not a sandbox, so never tell the user that nothing can be deleted.
-- `"defaultMode": "acceptEdits"` lets Claude edit files and run ordinary file commands without stopping to ask, so the user is not asked to approve things they cannot judge.
+- **The pattern form.** Kimi matches a `Bash(...)` pattern as a glob against the whole command line, and `*` there does not cross a `/`. So `Bash(rm*)` would miss `rm -rf build/x`, and `Bash(git commit*)` would miss a commit whose message contains a slash. Every command rule is therefore written as `<command>{, *, */**}`: the bare command, the command with arguments, and the command with arguments that contain slashes. It also does not over-match: `Bash(rm{, *, */**})` does not catch `rmdir`.
+- `deny` overrides `ask`, and `ask` overrides `allow`, so the dangerous commands named in `deny` stay blocked even though the rest is wide. It is a net, not a guarantee: a compound line like `cd x && rm -rf y` does not start with `rm` and is not caught by this rule. Kimi's own built-in guard against dangerous commands is a second net behind it. Neither is a sandbox, so never tell the user that nothing can be deleted.
+- `allow` on `Write` and `Edit` lets Kimi create and edit files without stopping to ask, so the user is not asked to approve things they cannot judge. Kimi has no project-level mode for this; these two rules are how it is done.
+- There are no rules for `.env` files: Kimi blocks reading and writing secret files such as `.env` on its own, and that block cannot be loosened by a rule here. The `./secrets/**` rules stay, because a folder named that way is not one Kimi knows about.
 - `ask` keeps a confirmation on `git push`: publishing is the one action the user should knowingly agree to.
-- `Bash(open:*)`, `Bash(start:*)` and `Bash(xdg-open:*)` stay in the base for every shape: that is how the finished project gets opened for the launch check.
+- `Bash(open…)`, `Bash(start…)` and `Bash(xdg-open…)` stay in the base for every shape: that is how the finished project gets opened for the launch check, on macOS, Windows and Linux respectively.
+- **When the rules take effect.** Kimi reads `.kimi-code/local.toml` only in a folder the user has marked as trusted, and only when a new session starts. In the session that writes the file, the rules are not active yet — Kimi will ask for confirmations during this build. That is expected, and `## Generation` tells the user so before it starts. Do not add a `scope` key: in a project file it defaults to `project`, which is what is wanted.
 
 Rules for adapting it:
 
 - Add only the lines for the base that was really built. A Python project does not get the Node.js lines, and the other way round. The base can change during the build — `## Launch and verify`, step 1, in `references/scaffolds.md` is where a stale list gets corrected.
-- Add a command the project itself needs beyond the table, only if it really uses it.
-- Never remove or shorten the `deny` list. Never add keys or modes beyond the template above, unless the documentation check at the top of this section says the syntax has changed — then follow the documentation.
-- **Do not write `.gitignore` here.** `## Version control` in `references/scaffolds.md` writes it in the very next step, and it already puts `.claude/settings.local.json` in — a local settings file has no business in a shared folder — alongside the lines that keep keys and passwords out of the history of changes. One file written from two places is one file quietly overwritten by the second of them.
+- Add a command the project itself needs beyond the table, only if it really uses it, in the same `<command>{, *, */**}` form.
+- Never remove or shorten the `deny` rules. Never add keys or permission modes beyond the template above, unless the documentation check at the top of this section says the syntax has changed — then follow the documentation.
+- **Do not write `.gitignore` here.** `## Version control` in `references/scaffolds.md` writes it in the very next step, and it already puts `.kimi-code/local.toml` in — a local settings file has no business in a shared folder — alongside the lines that keep keys and passwords out of the history of changes. One file written from two places is one file quietly overwritten by the second of them.
 
 ## Plan file
 

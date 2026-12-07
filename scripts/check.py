@@ -109,6 +109,46 @@ check(re.search(r"^disable-model-invocation:\s*true\s*$", front, re.M) is not No
       "SKILL.md: disable-model-invocation: true")
 check(re.search(r"^type:", front, re.M) is None, "SKILL.md: без type (не flow)")
 
+# --- Task 3: права в .kimi-code/local.toml ---
+
+templates = read("references/templates.md")
+perm = section(templates, "## Permissions")
+check("`.kimi-code/local.toml`" in perm, "templates.md: права пишутся в .kimi-code/local.toml")
+block = re.search(r"```toml\n(.*?)```", perm, re.S)
+check(bool(block), "templates.md: в разделе прав есть TOML-блок базы")
+rules = []
+if block:
+    try:
+        data = tomllib.loads(block.group(1))
+        rules = data.get("permission", {}).get("rules", [])
+        check(isinstance(rules, list) and rules, "TOML базы разбирается, есть permission.rules")
+    except tomllib.TOMLDecodeError as exc:
+        check(False, f"TOML базы разбирается ({exc})")
+check(all(r.get("decision") in {"allow", "deny", "ask"} and r.get("pattern") for r in rules),
+      "у каждого правила decision ∈ allow/deny/ask и есть pattern")
+check(all("scope" not in r for r in rules), "в правилах нет scope (в проекте он по умолчанию project)")
+have = {(r.get("decision"), r.get("pattern")) for r in rules}
+# Форма «команда{, *, */**}»: голая команда, с аргументами, с аргументами через «/».
+# В Kimi шаблон — picomatch по всей строке, и «*» не переходит через «/».
+EXPECTED = [("allow", p) for p in [
+    "Write", "Edit",
+    "Bash(open{, *, */**})", "Bash(start{, *, */**})", "Bash(xdg-open{, *, */**})",
+    "Bash(git init{, *, */**})", "Bash(git config{, *, */**})", "Bash(git status{, *, */**})",
+    "Bash(git diff{, *, */**})", "Bash(git log{, *, */**})", "Bash(git add{, *, */**})",
+    "Bash(git commit{, *, */**})",
+]] + [("deny", p) for p in [
+    "Bash(rm{, *, */**})", "Bash(git reset --hard{, *, */**})", "Bash(git clean{, *, */**})",
+    "Bash(git push --force{, *, */**})", "Bash(git push -f{, *, */**})",
+    "Read(./secrets/**)", "Edit(./secrets/**)", "Write(./secrets/**)",
+]] + [("ask", "Bash(git push{, *, */**})")]
+for item in EXPECTED:
+    check(item in have, f"в базе есть {item[0]} {item[1]}")
+for p in ["Bash(npm install{, *, */**})", "Bash(npm run{, *, */**})", "Bash(node{, *, */**})",
+          "Bash(python3{, *, */**})", "Bash(pip install{, *, */**})",
+          "Bash(.venv/bin/python{, *, */**})", "Bash(.venv/bin/pip{, *, */**})"]:
+    check(p in perm, f"в таблице добавок есть {p}")
+check("Do not write `.gitignore` here" in perm, "правило «не писать .gitignore здесь» сохранено")
+
 print()
 if errors:
     print(f"ОШИБОК: {len(errors)}")
