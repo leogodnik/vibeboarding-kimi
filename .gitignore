@@ -1,0 +1,9 @@
+.DS_Store
+__pycache__/
+*.pyc
+.kimi-code/local.toml
+.claude/settings.local.json
+.superpowers/
+
+# внутренние рабочие документы — не публикуются
+docs/
