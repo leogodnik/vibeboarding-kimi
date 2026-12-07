@@ -150,11 +150,19 @@ Before you write the file, confirm the `[[permission.rules]]` syntax — the key
 ```toml
 [[permission.rules]]
 decision = "allow"
-pattern = "Write"
+pattern = "Write(./**)"
 
 [[permission.rules]]
 decision = "allow"
-pattern = "Edit"
+pattern = "Edit(./**)"
+
+[[permission.rules]]
+decision = "allow"
+pattern = "Write(./.gitignore)"
+
+[[permission.rules]]
+decision = "allow"
+pattern = "Edit(./.gitignore)"
 
 [[permission.rules]]
 decision = "allow"
@@ -175,18 +183,6 @@ pattern = "Bash(git init{, *, */**})"
 [[permission.rules]]
 decision = "allow"
 pattern = "Bash(git config{, *, */**})"
-
-[[permission.rules]]
-decision = "allow"
-pattern = "Bash(git status{, *, */**})"
-
-[[permission.rules]]
-decision = "allow"
-pattern = "Bash(git diff{, *, */**})"
-
-[[permission.rules]]
-decision = "allow"
-pattern = "Bash(git log{, *, */**})"
 
 [[permission.rules]]
 decision = "allow"
@@ -243,9 +239,10 @@ pattern = "Bash(git push{, *, */**})"
 
 Why it is built this way (this explanation is for you, not for the user — never paste it into the project):
 
-- **The pattern form.** Kimi matches a `Bash(...)` pattern as a glob against the whole command line, and `*` there does not cross a `/`. So `Bash(rm*)` would miss `rm -rf build/x`, and `Bash(git commit*)` would miss a commit whose message contains a slash. Every command rule is therefore written as `<command>{, *, */**}`: the bare command, the command with arguments, and the command with arguments that contain slashes. It also does not over-match: `Bash(rm{, *, */**})` does not catch `rmdir`.
+- **The pattern form.** Kimi matches a `Bash(...)` pattern as a glob against the whole command line, and `*` there does not cross a `/`. So `Bash(rm*)` would miss `rm -rf build/x`, and `Bash(git commit*)` would miss a commit whose message contains a slash. Every command rule is therefore written as `<command>{, *, */**}`: the bare command, the command with arguments, and the command with arguments that contain slashes. It also does not over-match: `Bash(rm{, *, */**})` does not catch `rmdir`. One gap remains: `**` skips a path segment that starts with a dot, so a `deny` misses `rm -rf node_modules/.cache` or `rm -rf ~/.config`. Such a command is not run silently — it falls through to an ordinary approval prompt.
+- **`allow` also waves chained commands through.** Because the pattern is matched against the whole line and `*` matches spaces, `&&` and `|`, `Bash(git commit{, *, */**})` also matches `git commit -m x && rm -rf build`. Kimi does not split such a line into its parts before matching. That is why the base allows only the few commands the build itself runs — the read-only ones (`git status`, `git diff`, `git log`) are left out because Kimi approves plain read-only commands on its own — and why you never chain anything onto an allowed command in this project: run each command on its own line.
 - `deny` overrides `ask`, and `ask` overrides `allow`, so the dangerous commands named in `deny` stay blocked even though the rest is wide. It is a net, not a guarantee: a compound line like `cd x && rm -rf y` does not start with `rm` and is not caught by this rule. Kimi's own built-in guard against dangerous commands is a second net behind it. Neither is a sandbox, so never tell the user that nothing can be deleted.
-- `allow` on `Write` and `Edit` lets Kimi create and edit files without stopping to ask, so the user is not asked to approve things they cannot judge. Kimi has no project-level mode for this; these two rules are how it is done.
+- `allow` on `Write(./**)` and `Edit(./**)` lets Kimi create and edit files inside the project without stopping to ask, so the user is not asked to approve things they cannot judge. Kimi has no project-level mode for this; these rules are how it is done. They are scoped to the project on purpose: a bare `Write` would allow writing anywhere on the computer. `**` does not cover names that start with a dot, so `.git/` stays guarded — and `.gitignore` gets its own two lines because the project edits it. Any other dot-file (`.env.example`, `.kimi-code/local.toml` itself) asks once, which is acceptable.
 - There are no rules for `.env` files: Kimi blocks reading and writing secret files such as `.env` on its own, and that block cannot be loosened by a rule here. The `./secrets/**` rules stay, because a folder named that way is not one Kimi knows about.
 - `ask` keeps a confirmation on `git push`: publishing is the one action the user should knowingly agree to.
 - `Bash(open…)`, `Bash(start…)` and `Bash(xdg-open…)` stay in the base for every shape: that is how the finished project gets opened for the launch check, on macOS, Windows and Linux respectively.

@@ -138,11 +138,10 @@ have = {(r.get("decision"), r.get("pattern")) for r in rules}
 # Форма «команда{, *, */**}»: голая команда, с аргументами, с аргументами через «/».
 # В Kimi шаблон — picomatch по всей строке, и «*» не переходит через «/».
 EXPECTED = [("allow", p) for p in [
-    "Write", "Edit",
+    "Write(./**)", "Edit(./**)",
     "Bash(open{, *, */**})", "Bash(start{, *, */**})", "Bash(xdg-open{, *, */**})",
-    "Bash(git init{, *, */**})", "Bash(git config{, *, */**})", "Bash(git status{, *, */**})",
-    "Bash(git diff{, *, */**})", "Bash(git log{, *, */**})", "Bash(git add{, *, */**})",
-    "Bash(git commit{, *, */**})",
+    "Bash(git init{, *, */**})", "Bash(git config{, *, */**})",
+    "Bash(git add{, *, */**})", "Bash(git commit{, *, */**})",
 ]] + [("deny", p) for p in [
     "Bash(rm{, *, */**})", "Bash(git reset --hard{, *, */**})", "Bash(git clean{, *, */**})",
     "Bash(git push --force{, *, */**})", "Bash(git push -f{, *, */**})",
@@ -203,6 +202,47 @@ for needle in ["/skill:vibeboarding-kimi", "~/.kimi-code/skills/vibeboarding-kim
                "https://github.com/leogodnik/vibeboarding-kimi", "PORTING.md"]:
     check(needle in readme, f"README.md: есть «{needle}»")
 check("~/.agents/skills" not in readme, "README.md: не ставит в общую ~/.agents/skills")
+
+# --- Финальное ревью: исправления ---
+
+rules_text = section(skill, "## Interview rules")
+start_sec = section(readme, "## Запуск")
+# F1: Kimi может сам запустить Codex-версию (у неё нет запрета автозапуска).
+check("skill:vibeboarding`" in start_sec and "Codex" in start_sec,
+      "README/Запуск: предупреждает, что skill:vibeboarding — версия для Codex")
+check("только из меню" in start_sec, "README/Запуск: запускать только из меню /, не обычной фразой")
+# F2: «Never Ask» ловится на любом шаге и в любом виде, не только закрытым вопросом на Шаге 0.
+check("Never Ask" in rules_text and "any step" in rules_text,
+      "Interview rules: правило «Never Ask» действует на любом шаге")
+check("never calls" in rules_text or "without calling" in rules_text or "unavailable" in rules_text,
+      "Interview rules: «Never Ask» ловится и когда вопросы недоступны или сказано, что режим включён")
+# F3: советовать только «Always Ask» (решение 7 спеки).
+check("Ask When Needed" not in skill, "SKILL.md: не советует «Ask When Needed»")
+check("Ask When Needed" not in start_sec, "README/Запуск: не советует «Ask When Needed»")
+# F4: allow пропускает цепочки команд — убрать лишние allow и сказать честно.
+for pat in ["Bash(git status{, *, */**})", "Bash(git diff{, *, */**})", "Bash(git log{, *, */**})"]:
+    check(("allow", pat) not in have, f"нет лишнего allow {pat} (Kimi сам пропускает команды-чтения)")
+check("chained" in perm, "templates.md/Why: сказано, что allow пропускает цепочки команд")
+check("цепоч" in porting, "PORTING.md: сказано, что allow пропускает цепочки команд")
+check("dot" in perm and "segment" in perm, "templates.md/Why: сказано, что пути с точкой после / deny не ловит")
+# F5: Write/Edit только внутри проекта.
+for pat in ["Write(./**)", "Edit(./**)", "Write(./.gitignore)", "Edit(./.gitignore)"]:
+    check(("allow", pat) in have, f"в базе есть allow {pat}")
+check(("allow", "Write") not in have and ("allow", "Edit") not in have,
+      "нет голых allow Write / allow Edit")
+result_sec = section(readme, "## Что получится")
+check("со следующего чата" in result_sec, "README/Что получится: защита — со следующего чата, без безусловных обещаний")
+# F8: ветка «сохранить план» тоже предупреждает о запросах разрешений.
+check("ask for permission" in saving, "Saving the plan: предупредить о запросах разрешений")
+# F9: в инструкции про @ — «чат», а не «сессия».
+quote = "\n".join(l for l in saving.splitlines() if l.startswith(">"))
+check("сесси" not in quote, "Saving the plan: в цитате инструкции нет слова «сессия»")
+check("сделаю в другом чате" in skill and "сделаю в другой сессии" not in skill,
+      "Step 16: вариант «сделаю в другом чате»")
+# F7: шаг 1 Generation не обещает, что права уже действуют в этом чате.
+check("raw approval prompts" not in generation, "Generation шаг 1: не утверждает, что права избавят от вопросов в этом чате")
+# F11: Mac — после установки инструментов отправить фразу ещё раз.
+check("ещё раз" in section(readme, "## Установка"), "README/Установка: после инструментов разработчика — фразу ещё раз")
 
 print()
 if errors:

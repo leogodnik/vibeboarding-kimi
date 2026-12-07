@@ -32,6 +32,7 @@ The interview asks more than it strictly needs to build something. That is delib
 
   Never offer this anywhere else. Step 0 (the language), Step 1 (the folder), Step 2 (the mode) and Step 14 (how to talk) have nothing technical to weigh, and Steps 3, 4, 12 and 13 ask about the user's own task and taste, where there is no cost to explain.
 - Adapt: if an answer makes a later question pointless, skip that step. Steps 6, 10, 11 and 13 are conditional by design and are skipped silently, with nothing said about the skip.
+- **«Never Ask» stops the interview, at any step.** Kimi's «Never Ask» mode (also called auto) makes the agent decide everything on its own and dismisses questions. This skill is nothing but its questions, so it never runs in that mode. Stop as soon as any of these is true, whether at Step 0 or at any step later: the session or a system note says the mode is «Never Ask» or auto; asking questions is unavailable, or the question tool returns a failure telling you to ask in text instead; a question comes back dismissed, with no option chosen and no text from the user. Never carry on without calling the question tool, and never fill in answers yourself. Create nothing more, and say in one short line of plain text — in Russian and English if Step 0 has not been answered yet, otherwise in the Step 0 language — that this mode has to be switched to «Always Ask» at the bottom of the Kimi window, and that they should then pick `/skill:vibeboarding-kimi` again. Then stop.
 - Run Steps 0–16 in order. Create no files, and touch no `references/` file, before Step 16 has been answered.
 
 ## Step 0. Language
@@ -43,7 +44,7 @@ Step 0 has no "I don't know" option — all four slots are taken, and `## Interv
 If «Другой / Other» is chosen, take the language name as free text on the next turn.
 From then on, the whole conversation and every generated file is in that language.
 
-**If the question comes back unanswered** — the widget closed on its own, with no option and no text from the user — Kimi is in its «Never Ask» mode, which dismisses every question automatically. Do not go on with assumed answers: the whole skill is the interview. Create nothing, and say in one short line of plain text, in Russian and English, that this mode has to be switched off at the bottom of the Kimi window — «Ask When Needed» or «Always Ask» both work — and that they should then pick `/skill:vibeboarding-kimi` again. Then stop.
+Before this question, and at every step after it, `## Interview rules` → «Never Ask» applies.
 
 ## Step 1. The folder
 
@@ -310,7 +311,7 @@ Those last two lines are not news any more when Steps 10 and 11 ran: the user ch
 Then ask «Поехали?» with three options:
 
 - «Делаем прямо сейчас» → `## Generation`, unchanged.
-- «Сохраните план файлом — сделаю в другой сессии» → `## Saving the plan instead of building`, below.
+- «Сохраните план файлом — сделаю в другом чате» → `## Saving the plan instead of building`, below.
 - «Не знаю — решите сами» → take «делаем прямо сейчас», name that choice in one sentence, and go.
 
 Rules for this step:
@@ -325,8 +326,10 @@ Rules for this step:
 
 Only when Step 16 was answered «Сохраните план файлом». Do these four things, in order, and nothing else:
 
+Before the first of them, one plain sentence to the user, as in `## Generation`: Kimi will ask for permission to do things now and then while the folder is being set up — that is expected, and answering «Yes, for this session» is fine; never promise that it will not ask.
+
 1. **Write the plan file**, per `## Plan file` in `references/templates.md`. It is a full working document, not a summary: a session that knows nothing about this conversation has to be able to build the project from it alone. Never write «как обсуждали выше», or any other pointer back into this conversation — none of it survives.
-2. **Put the folder under version control**, per `## Version control` in `references/scaffolds.md`: the check for an outer project, `git init`, `.gitignore`, and one commit that contains the plan file. Write `.kimi-code/local.toml` first, per `## Permissions` in `references/templates.md`, so those commands do not stop the user with approval prompts.
+2. **Put the folder under version control**, per `## Version control` in `references/scaffolds.md`: the check for an outer project, `git init`, `.gitignore`, and one commit that contains the plan file. Write `.kimi-code/local.toml` first, per `## Permissions` in `references/templates.md`, so the rules are in place for every later chat in this folder.
 3. **Print the short instruction** below.
 4. **Stop.** Build nothing, install nothing, launch nothing. There is nothing to verify, so `## Verification` does not run, and the instruction is the last thing you say — no final report on top of it.
 
@@ -342,11 +345,11 @@ The instruction goes in the Step 0 language. This is reference wording: put it i
 >
 > Если Kimi спросит, доверяете ли вы этой папке, — отвечайте «да».
 >
-> Знак @ показывает файлы только из той папки, где открыта сессия. Если список не появился — вы открыли сессию не в той папке.
+> Знак @ показывает файлы только из той папки, где открыт чат. Если список не появился — вы открыли чат не в той папке.
 
 **When the project went into a subfolder** per `## Step 15`, the instruction gets one more step before «Откройте новый чат Kimi»: «В VS Code выберите Файл → Открыть папку… и откройте папку „<имя>"». A new Kimi chat starts in the folder VS Code has open, and Kimi finds the project's settings, its memory and the `@` list only from the project's own folder — so without this step all three silently go missing. When the project was built in place, leave this step out.
 
-The last paragraph is the one people need and the one that looks cuttable. Keep it: the `@` list is the only part of this that fails silently, and someone who opened the session one folder up cannot guess that from an empty list.
+The last paragraph is the one people need and the one that looks cuttable. Keep it: the `@` list is the only part of this that fails silently, and someone who opened the chat one folder up cannot guess that from an empty list.
 
 ## Now and later
 
@@ -382,7 +385,7 @@ Only after Step 16 was answered «делаем прямо сейчас». Fixed 
 
 Before step 1, one plain sentence to the user, in the register chosen at Step 14: while the project is being built, Kimi will ask for permission to do things now and then — that is expected, and answering «Yes, for this session» is fine. The settings written in step 1 only take effect from the next conversation in this folder, so this build cannot be made silent; never promise that it will be.
 
-1. Read `references/templates.md` and write `.kimi-code/local.toml`. Permissions come first on purpose: they must already be in place before anything below runs a command, or the user is stopped by raw approval prompts in the middle of the work, which is exactly what `## Tone rules` forbids.
+1. Read `references/templates.md` and write `.kimi-code/local.toml`. Permissions come first on purpose: they are in place for every later chat in this folder from the very first commit. They do not quiet this chat — Kimi reads them only when a new chat starts — which is why the sentence above is said before this step.
 2. Read `references/scaffolds.md` and run the first part of `## Version control`: the check for an outer project, `git init`, `.gitignore`, and the first commit. **This is done before the project is built, not after it.** The first commit lands on an all-but-empty folder, and that is the point the user can come back to; a history that only starts once the build is finished has nothing to offer when the build went wrong. `.gitignore` is written here and nowhere else. Never skip version control on your own initiative — that section names the one case where no separate history is created, a project sitting inside a bigger project of the user's, and there the cheat sheet says so instead of promising «верни, как было».
 3. Write `AGENTS.md` and the human cheat sheet from `references/templates.md`, then commit.
 4. Build the project itself in the shape chosen at Step 9, on the base the rules in `references/scaffolds.md` select, with the look `## Design reference` prescribes — then commit.
