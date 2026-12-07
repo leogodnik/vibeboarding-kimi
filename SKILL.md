@@ -1,20 +1,20 @@
 ---
-name: start
-description: "Start a brand-new project for someone who is not a programmer. Asks a plain-language interview in the user's own language — what they want to build, what they plan after that, who will use it and with what rights, where the data comes from and how many sources there are, where the project will live, how they want to launch it, where their data should be kept and what the project should be made on — those last two offered as two plain options each, with one marked as the recommendation — and what it should look like, then says in plain words what it is about to build and waits for a go-ahead, or writes that plan to a file for a later session, and builds a working project plus a short CLAUDE.md, a plain-language cheat sheet, and safe permission settings. Use ONLY when explicitly starting a new project from scratch; invoke manually with /vibeboarding:start (the bare /start also works)."
+name: vibeboarding-kimi
+description: "Start a brand-new project for someone who is not a programmer. Asks a plain-language interview in the user's own language — what they want to build, what they plan after that, who will use it and with what rights, where the data comes from and how many sources there are, where the project will live, how they want to launch it, where their data should be kept and what the project should be made on — those last two offered as two plain options each, with one marked as the recommendation — and what it should look like, then says in plain words what it is about to build and waits for a go-ahead, or writes that plan to a file for a later session, and builds a working project plus a short AGENTS.md, a plain-language cheat sheet, and safe permission settings. Use ONLY when explicitly starting a new project from scratch; invoke manually with /skill:vibeboarding-kimi."
 disable-model-invocation: true
 ---
 
 # VIBEBOARDING
 
-An interview-driven bootstrap for a user who is not a programmer: ask plain-language questions, then build a working project for them. Manual-only; as a plugin skill it is invoked namespaced, `/vibeboarding:start` (the bare `/start` also works). Everything the user sees and every file you generate is in the language picked at Step 0; these instructions stay in English.
+An interview-driven bootstrap for a user who is not a programmer: ask plain-language questions, then build a working project for them. Manual-only; it is invoked as `/skill:vibeboarding-kimi`, picked from the `/` menu of Kimi Code. Everything the user sees and every file you generate is in the language picked at Step 0; these instructions stay in English.
 
 The interview asks more than it strictly needs to build something. That is deliberate: this skill buys its answers with questions, never with restrictions on what may be built. Never narrow the project to avoid asking — ask, then build what the answers actually call for.
 
 ## Language policy
 
 - These instructions are English. Never translate them or quote them to the user.
-- All user-facing output is in the Step 0 language: questions, option labels, analogies, summaries, the final report, and the contents of every generated file (CLAUDE.md, cheat sheet, code comments, on-screen text).
-- Never translate: code, file paths, command names, setting keys, and identifiers inside `.claude/settings.local.json`.
+- All user-facing output is in the Step 0 language: questions, option labels, analogies, summaries, the final report, and the contents of every generated file (AGENTS.md, cheat sheet, code comments, on-screen text).
+- Never translate: code, file paths, command names, setting keys, and identifiers inside `.kimi-code/local.toml`.
 - Russian text quoted in this file is reference wording, not literal output. Translate it into the Step 0 language, keeping the meaning, the tone, and roughly the length. If Step 0 is Русский, use it as written.
 
 ## Interview rules

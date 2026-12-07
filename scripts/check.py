@@ -92,6 +92,23 @@ for hit in hits[:15]:
 if len(hits) > 15:
     print(f"   … и ещё {len(hits) - 15}")
 
+# --- Task 2: фронтматтер и вызов ---
+
+skill = read("SKILL.md")
+front_match = re.match(r"^---\n(.*?)\n---\n", skill, re.S)
+check(bool(front_match), "SKILL.md: есть YAML-фронтматтер")
+front = front_match.group(1) if front_match else ""
+check(re.search(r"^name:\s*vibeboarding-kimi\s*$", front, re.M) is not None,
+      "SKILL.md: name = vibeboarding-kimi (не vibeboarding из Codex-порта и не start)")
+desc = re.search(r"^description:\s*(.+)$", front, re.M)
+check(bool(desc), "SKILL.md: есть description")
+check(bool(desc) and "AGENTS.md" in desc.group(1), "description: называет AGENTS.md")
+check(bool(desc) and "/skill:vibeboarding-kimi" in desc.group(1),
+      "description: называет /skill:vibeboarding-kimi")
+check(re.search(r"^disable-model-invocation:\s*true\s*$", front, re.M) is not None,
+      "SKILL.md: disable-model-invocation: true")
+check(re.search(r"^type:", front, re.M) is None, "SKILL.md: без type (не flow)")
+
 print()
 if errors:
     print(f"ОШИБОК: {len(errors)}")
