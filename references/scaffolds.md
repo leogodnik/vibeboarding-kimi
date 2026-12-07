@@ -13,9 +13,9 @@ How to use this file:
 
 Order of operations, fixed:
 
-1. Write `.claude/settings.local.json` from `references/templates.md` — first, so the permissions are in place before anything below runs a command.
+1. Write `.kimi-code/local.toml` from `references/templates.md` — first, so the permissions are in place before anything below runs a command.
 2. `## Version control`, steps 1–4: the check for an outer project, `git init`, `.gitignore`, and the first commit — **before the project is built**, on an all-but-empty folder. That commit is the point the user can be brought back to.
-3. Write `CLAUDE.md` and the cheat sheet from `references/templates.md`, then commit.
+3. Write `AGENTS.md` and the cheat sheet from `references/templates.md`, then commit.
 4. Build the shape — `## Single file` or `## Real app` — with the look `## Design reference` prescribes, then commit.
 5. Reconcile the three written files with what actually got built — `## Launch and verify`, step 1. Always, not only when something looks off.
 6. `## Launch and verify` — the project must actually run, and the list from Step 16 is then walked item by item. Then commit; that commit carries the fixes from step 5 too.
@@ -32,7 +32,7 @@ Chosen at Step 9: «Файл, который открывается двойны
 **Shape.** One self-contained HTML file in the project root. Nothing else is needed to run it.
 
 - Name it in the user's language, after what the project actually does: `Мои расходы.html`, `Калькулятор кредита.html`. Spaces are fine — the user double-clicks the file and never types its name.
-- Use that exact name, character for character, in `CLAUDE.md` «Как запустить» and in the cheat sheet. Three different spellings of the file name is the most common way this shape breaks. `CLAUDE.md` and the cheat sheet are written before this file exists, so settle on the name first and then use it unchanged. `## Launch and verify`, step 1, checks all three against each other and is where a drifted name gets fixed.
+- Use that exact name, character for character, in `AGENTS.md` «Как запустить» and in the cheat sheet. Three different spellings of the file name is the most common way this shape breaks. `AGENTS.md` and the cheat sheet are written before this file exists, so settle on the name first and then use it unchanged. `## Launch and verify`, step 1, checks all three against each other and is where a drifted name gets fixed.
 - No dependency manifest, no build step, no install step, nothing to run in a terminal. This is the «single-file shape» in `references/templates.md` → `## Permissions`: write the base `allow` list and add nothing to it.
 
 **Self-contained means offline.** This is the one shape where that rule holds. Markup, styles and script all live inside that one file, in `<style>` and `<script>` tags.
@@ -70,7 +70,7 @@ Chosen at Step 9: «Настоящее приложение».
 1. **Take the answer from Step 11** — Python or Node.js — and check whether it is there: `python3 --version`, or `node --version`. Nobody was asked anything before this moment: `## Interview rules` in `SKILL.md` forbids running a check during the interview, because an approval prompt in the middle of a question is exactly what the user cannot judge.
 2. **It is installed** → build on it and say nothing. The choice was already stated out loud at Step 16; repeating it now is narrating work in progress.
 3. **It is missing and the other one is there.** Never swap silently — a silent swap is the very thing Steps 10 and 11 were added to stop. Say it in one plain sentence: what they picked is not on this computer, the other one is, it will do this job just as well, and switching costs nothing today. Then build on the one that is there, unless the user says otherwise. Do not hand them an installation manual for the missing one; if they ask for it, one sentence and the direct link (`https://www.python.org/downloads/` for Python, `https://nodejs.org` for Node.js).
-4. **If neither is there** — do not paste an installation manual and do not show the raw error. Say in one plain sentence what has to be installed once, give the direct link, and offer to build the `## Single file` version right now so the user sees a working result today. Then do whatever they choose. If they take the single-file version, the shape has changed after `CLAUDE.md`, the cheat sheet and `.claude/settings.local.json` were already written for a real app — `## Launch and verify`, step 1, is mandatory and is where all three get fixed.
+4. **If neither is there** — do not paste an installation manual and do not show the raw error. Say in one plain sentence what has to be installed once, give the direct link, and offer to build the `## Single file` version right now so the user sees a working result today. Then do whatever they choose. If they take the single-file version, the shape has changed after `AGENTS.md`, the cheat sheet and `.kimi-code/local.toml` were already written for a real app — `## Launch and verify`, step 1, is mandatory and is where all three get fixed.
 5. **Never override the answer for a reason of your own** — not because the other base would suit the task better in your view, not because a library is nicer there. Step 11 already put the recommendation in front of the user and they answered it. If the answer genuinely cannot be built, that is one of the cases above and it is said out loud, not worked around.
 
 **If Step 11 somehow did not run** — a session resuming from a plan file that predates it, an interview that was cut short — fall back to the recommendation logic written at Step 11 in `SKILL.md`: what the project does decides, and when both fit it is Python. Then state the choice in one sentence, never as a question: «Сделаю на Питоне — на нём же вы пишете скрипты к таблицам». In «С объяснениями» mode, one everyday analogy first.
@@ -89,7 +89,7 @@ The smallest project that does the job.
 - **Exactly one command, and it is the real one.** Never document a command you have not run yourself. Whatever `## Launch and verify` actually used is what goes into the files.
 - It must work from the project folder as a **single line, with nothing to activate or set up first**. A Python project with its own extra programs means a virtual environment in `.venv`, and the documented command uses that interpreter directly: `.venv/bin/python app.py`, or `.venv/bin/streamlit run app.py` (on Windows `.venv\Scripts\python app.py`). Never document «сначала активируйте окружение» — that is a second command and a second thing to get wrong.
 - Node.js: `package.json` gets a `start` script that really launches the finished project — not a placeholder, not an alias for a build step — and the documented command is `npm start`. A `dev` script may exist for your own use; it is never shown to the user and never named in a generated file.
-- **Write that one command, character for character, into `CLAUDE.md` «Как запустить» and into the cheat sheet**, and use exactly it in `## Launch and verify`. Three different spellings of the launch command is how this shape breaks.
+- **Write that one command, character for character, into `AGENTS.md` «Как запустить» and into the cheat sheet**, and use exactly it in `## Launch and verify`. Three different spellings of the launch command is how this shape breaks.
 - Exactly one way to launch. Never write «или так, или так» — a second option is a second thing that can go wrong.
 
 ### Data
@@ -121,7 +121,7 @@ So when PostgreSQL was the store:
 - Every table, every read and every write goes through a query layer that is not tied to one engine: **SQLAlchemy** for Python, **Knex** for Node.js.
 - No SQL written for one engine's dialect: no `SERIAL`, no Postgres-only types, no SQLite-only tricks, no hand-built strings for one and not the other.
 - The connection address lives in **exactly one place** — one line in one file. Moving from SQLite to a real database is then that one line plus copying the data across, not a rewrite.
-- Because of this, the answers that point at a real database — several sources at Step 7, several people at Step 5, «из интернета» at Step 8 — cost nothing when the user chose the file at Step 10 anyway, or when the real database did not end up on this computer. Build on SQLite and write one line into `CLAUDE.md` «Что учесть потом»: the data work is written so the base can be swapped, and moving to a real database is a settings change, not a rebuild. It is a note, not a debt. Never show a connection error, never mention a port, never present this as a compromise.
+- Because of this, the answers that point at a real database — several sources at Step 7, several people at Step 5, «из интернета» at Step 8 — cost nothing when the user chose the file at Step 10 anyway, or when the real database did not end up on this computer. Build on SQLite and write one line into `AGENTS.md` «Что учесть потом»: the data work is written so the base can be swapped, and moving to a real database is a settings change, not a rebuild. It is a note, not a debt. Never show a connection error, never mention a port, never present this as a compromise.
 - That silence has exactly one exception, and it is the one above: when the user **chose** «настоящая база данных» at Step 10 and it was not on the computer, they are told in one plain sentence, offered the walk-through, and — if that ends in SQLite — told in one more plain sentence what they got instead. Everything they were not promised stays unsaid; the thing they picked and did not get is said.
 
 **Logins and rights.**
@@ -162,8 +162,8 @@ Applies to both shapes. Two jobs: apply what the person actually gave, and make 
 
 **The sample has to outlive the conversation.** Write it down before you build — a sample that only ever existed in the chat is gone the moment the session ends, and the next conversation will restyle the project against it.
 
-- **Short — up to about three lines:** one line at the end of `CLAUDE.md` «О проекте»: «Оформление — по образцу, который дал пользователь: <ссылка / имя файла / в двух словах>».
-- **Longer — a ready-made design description usually is:** save it word for word as `design.md` in the project root, and add one line for it to `CLAUDE.md` «Где что лежит»: «`design.md` — образец оформления, по которому сделан внешний вид». Never rewrite, summarise or tidy the text on the way in.
+- **Short — up to about three lines:** one line at the end of `AGENTS.md` «О проекте»: «Оформление — по образцу, который дал пользователь: <ссылка / имя файла / в двух словах>».
+- **Longer — a ready-made design description usually is:** save it word for word as `design.md` in the project root, and add one line for it to `AGENTS.md` «Где что лежит»: «`design.md` — образец оформления, по которому сделан внешний вид». Never rewrite, summarise or tidy the text on the way in.
 - **A picture** stays exactly where the user put it — never moved, never renamed — and gets the same one line in «Где что лежит».
 - `design.md` keeps that name in every language: it is a file name, and `## Language policy` in `SKILL.md` never translates those. Its contents are the user's, unchanged.
 
@@ -171,11 +171,11 @@ Applies to both shapes. Two jobs: apply what the person actually gave, and make 
 
 Mandatory for both shapes. The project is not finished until it has been launched and seen to work.
 
-1. **Reconcile the three written files with what is actually on disk. This step is mandatory and runs every time — never treat it as a check to skip when nothing seems to have changed.** `CLAUDE.md`, the cheat sheet and `.claude/settings.local.json` were written before the build, from the plan, so nothing guarantees they describe the project that now exists. Re-open all three and compare against reality:
+1. **Reconcile the three written files with what is actually on disk. This step is mandatory and runs every time — never treat it as a check to skip when nothing seems to have changed.** `AGENTS.md`, the cheat sheet and `.kimi-code/local.toml` were written before the build, from the plan, so nothing guarantees they describe the project that now exists. Re-open all three and compare against reality:
 
    - Every file name, character for character — the HTML file the user double-clicks, `design.md` if there is one, and every file listed in «Где что лежит». The launch check below opens the file that exists, so a wrong name in the cheat sheet passes verification silently and leaves the user with a lifeline document that points at nothing.
-   - The launch command, character for character — what is written in `CLAUDE.md` and in the cheat sheet against the command you actually ran, and any extra step the build added (for example the xlsx→CSV save-as step from `## Single file`, which has to be written into the cheat sheet's «Как запустить» now, not assumed to be there).
-   - Every line of `allow` in `.claude/settings.local.json` against the shape and the base that were actually built — the Node.js lines have no business in a Python project and the other way round.
+   - The launch command, character for character — what is written in `AGENTS.md` and in the cheat sheet against the command you actually ran, and any extra step the build added (for example the xlsx→CSV save-as step from `## Single file`, which has to be written into the cheat sheet's «Как запустить» now, not assumed to be there).
+   - Every line of `allow` in `.kimi-code/local.toml` against the shape and the base that were actually built — the Node.js lines have no business in a Python project and the other way round.
 
    **The shape and the base can both change mid-run.** The real-app build looks for Python and Node.js after these three files are already written; if neither is there and the user takes the offered `## Single file` version, all three describe a project that was never built. Then this step rewrites them: «Как запустить» becomes the double-click instruction instead of a command, «Где что лежит» lists the HTML file, and the base's lines come out of `allow`. Fix the written files; never bend the project to match a stale document.
 
@@ -214,7 +214,7 @@ Mandatory for both shapes, and invisible to the user. It exists so the cheat she
 3. **Write `.gitignore`** in the project root — in both cases, whether or not this project got a history of its own; it is a file inside the project folder, and the outer project's own `.gitignore` is still never touched. This is the only place `.gitignore` is written. It must contain at least these lines, all of them, before the first commit:
 
    ```gitignore
-   .claude/settings.local.json
+   .kimi-code/local.toml
    .DS_Store
    .env
    .env.*
@@ -244,7 +244,7 @@ Mandatory for both shapes, and invisible to the user. It exists so the cheat she
 
 5. **Then a commit after every state that works** — not one commit at the end. Each of these is skipped along with the rest when step 1 found this folder inside another project:
 
-   - after `CLAUDE.md` and the cheat sheet have been written;
+   - after `AGENTS.md` and the cheat sheet have been written;
    - after the project itself has been built;
    - after the launch check in `## Launch and verify` has passed and the Step 16 list has been walked — this one also carries the fixes the reconciliation step made to the three written files.
 
@@ -265,10 +265,10 @@ Not in either shape, no matter how tempting or how standard it looks elsewhere:
 
 - Git hooks of any kind.
 - A documentation gate, or any rule that blocks work until a document is updated.
-- A `docs/` tree, architecture decision records, or design documents. The project has `CLAUDE.md`, one cheat sheet, and nothing beyond what the interview actually produced: `design.md` when the user gave a long sample at Step 12, the plan file when Step 16 was answered «сохраните план файлом», `.env.example` when the project uses `.env`, and the seeding script when the store is PostgreSQL. Never a document written for its own sake.
+- A `docs/` tree, architecture decision records, or design documents. The project has `AGENTS.md`, one cheat sheet, and nothing beyond what the interview actually produced: `design.md` when the user gave a long sample at Step 12, the plan file when Step 16 was answered «сохраните план файлом», `.env.example` when the project uses `.env`, and the seeding script when the store is PostgreSQL. Never a document written for its own sake.
 - A methodology or process layer on top of the project.
 - A monorepo, workspaces, or more than one dependency manifest.
 - Separate data isolation per customer.
-- Anything from the plans at Step 4. Those are written into `CLAUDE.md` and built in a later conversation, never today — see `## Now and later` in `SKILL.md`.
+- Anything from the plans at Step 4. Those are written into `AGENTS.md` and built in a later conversation, never today — see `## Now and later` in `SKILL.md`.
 
 Anything the interview did not actually ask for is out of scope. When in doubt, build less — but never less than the person asked for. Something they described at Step 3 or showed at Step 12 is in scope, and dropping it is not simplicity, it is a project that does not do the job.

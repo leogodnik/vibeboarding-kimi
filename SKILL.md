@@ -43,13 +43,15 @@ Step 0 has no "I don't know" option — all four slots are taken, and `## Interv
 If «Другой / Other» is chosen, take the language name as free text on the next turn.
 From then on, the whole conversation and every generated file is in that language.
 
+**If the question comes back unanswered** — the widget closed on its own, with no option and no text from the user — Kimi is in its «Never Ask» mode, which dismisses every question automatically. Do not go on with assumed answers: the whole skill is the interview. Create nothing, and say in one short line of plain text, in Russian and English, that this mode has to be switched off at the bottom of the Kimi window — «Ask When Needed» or «Always Ask» both work — and that they should then pick `/skill:vibeboarding-kimi` again. Then stop.
+
 ## Step 1. The folder
 
 Look at the working directory before you ask anything else. **If it is empty and is not the user's home folder, say nothing at all and go straight to Step 2** — the ordinary case must stay invisible.
 
 Otherwise, own turn, picker, no free text. Lead-in: «Здесь уже что-то есть. В этой папке уже лежат файлы. Что вы хотите?» Three options:
 
-- «Доработать то, что уже здесь» — stop here and create nothing. This is the most valuable of the three answers, so make it land that way: say in one or two plain sentences that for this they need no command at all — they just tell Claude in ordinary words what to change — and give one concrete example shaped by what is actually in this folder, in the manner of «добавь на страницу график по месяцам». The person must leave knowing exactly what to type next, not feeling refused.
+- «Доработать то, что уже здесь» — stop here and create nothing. This is the most valuable of the three answers, so make it land that way: say in one or two plain sentences that for this they need no command at all — they just tell Kimi in ordinary words what to change — and give one concrete example shaped by what is actually in this folder, in the manner of «добавь на страницу график по месяцам». The person must leave knowing exactly what to type next, not feeling refused.
 - «Сделать новый проект рядом» — continue the interview normally. The project goes into a subfolder named after it, decided at Step 15 and created once Step 16 has been answered; the files already in this folder are never touched.
 - «Я тут по ошибке» — stop, create nothing, one short friendly line.
 
@@ -247,7 +249,7 @@ The answer reaches the build: `## Design reference` in `references/scaffolds.md`
 
 ## Step 14. How I should talk to you
 
-Own turn. Picker, three options. This is the only answer in the whole interview that outlives the session: it is written into the generated `CLAUDE.md` and governs every later conversation about this project. It is asked last because by now the user has seen how you talk and can judge from experience instead of guessing.
+Own turn. Picker, three options. This is the only answer in the whole interview that outlives the session: it is written into the generated `AGENTS.md` and governs every later conversation about this project. It is asked last because by now the user has seen how you talk and can judge from experience instead of guessing.
 
 Question text, with the reassurance in the same breath: «Как мне разговаривать с вами дальше — сейчас и во всех следующих разговорах про этот проект? Если передумаете — просто скажите об этом своими словами, и я поменяю.»
 
@@ -262,7 +264,7 @@ This is not Step 2. Step 2 decided how much explaining happens during this inter
 The answer lands in two places, and both are mandatory:
 
 - The rest of this session, per `## Tone rules`.
-- The «Правила» section of the generated `CLAUDE.md`, per `## CLAUDE.md` in `references/templates.md`, which spells out the exact lines each answer produces. That is the entire point of this step: without those lines the chosen tone is gone the moment this session ends.
+- The «Правила» section of the generated `AGENTS.md`, per `## AGENTS.md` in `references/templates.md`, which spells out the exact lines each answer produces. That is the entire point of this step: without those lines the chosen tone is gone the moment this session ends.
 
 ## Step 15. Summary and confirmation
 
@@ -285,11 +287,11 @@ What is confirmed here is that you understood the answers. What gets built is co
 
 Include nothing about the Step 14 answer in the summary — it is not a thing to be built, and the user just gave it one turn ago.
 
-**Where the project will live.** Step 1 already looked: if it found the working directory occupied, or found it to be the user's home folder, the project goes into a subfolder named after it, in the Step 0 language. Create that subfolder as the very first action after Step 16 has been answered — before the first file is written and before version control runs, whichever of the two branches Step 16 took — and do every bit of the work inside it: the scaffold, `CLAUDE.md`, the cheat sheet, `.claude/settings.local.json`, `.gitignore`, the plan file if there is one, and every commit all land there. Otherwise you build in place. Either way nothing at all is written before Step 16 has been answered.
+**Where the project will live.** Step 1 already looked: if it found the working directory occupied, or found it to be the user's home folder, the project goes into a subfolder named after it, in the Step 0 language. Create that subfolder as the very first action after Step 16 has been answered — before the first file is written and before version control runs, whichever of the two branches Step 16 took — and do every bit of the work inside it: the scaffold, `AGENTS.md`, the cheat sheet, `.kimi-code/local.toml`, `.gitignore`, the plan file if there is one, and every commit all land there. Otherwise you build in place. Either way nothing at all is written before Step 16 has been answered.
 
 Say it to the user in one plain sentence — this is one of the few technical facts worth stating, because they need to know where their files are: «Сделаю проект в отдельной папке "<имя>", чтобы ничего не перепутать».
 
-Never write `.claude/settings.local.json` into the home folder. That folder holds the user's own Claude Code settings, and settings written there would apply to every project they ever open.
+Never write `.kimi-code/` into the home folder. That folder holds the user's own Kimi Code settings and skills (`~/.kimi-code/config.toml`, `~/.kimi-code/skills/`), and settings written there would apply to every project they ever open — or overwrite theirs.
 
 ## Step 16. What I am about to build
 
@@ -324,7 +326,7 @@ Rules for this step:
 Only when Step 16 was answered «Сохраните план файлом». Do these four things, in order, and nothing else:
 
 1. **Write the plan file**, per `## Plan file` in `references/templates.md`. It is a full working document, not a summary: a session that knows nothing about this conversation has to be able to build the project from it alone. Never write «как обсуждали выше», or any other pointer back into this conversation — none of it survives.
-2. **Put the folder under version control**, per `## Version control` in `references/scaffolds.md`: the check for an outer project, `git init`, `.gitignore`, and one commit that contains the plan file. Write `.claude/settings.local.json` first, per `## Permissions` in `references/templates.md`, so those commands do not stop the user with approval prompts.
+2. **Put the folder under version control**, per `## Version control` in `references/scaffolds.md`: the check for an outer project, `git init`, `.gitignore`, and one commit that contains the plan file. Write `.kimi-code/local.toml` first, per `## Permissions` in `references/templates.md`, so those commands do not stop the user with approval prompts.
 3. **Print the short instruction** below.
 4. **Stop.** Build nothing, install nothing, launch nothing. There is nothing to verify, so `## Verification` does not run, and the instruction is the last thing you say — no final report on top of it.
 
@@ -334,11 +336,15 @@ The instruction goes in the Step 0 language. This is reference wording: put it i
 >
 > Чтобы сделать приложение по нему:
 >
-> 1. Откройте новую сессию Claude Code в этой же папке.
+> 1. Откройте новый чат Kimi в этой же папке.
 > 2. Наберите знак @ — появится список файлов. Выберите в нём ПЛАН.md.
 > 3. Рядом напишите: «сделай приложение по этому плану».
 >
+> Если Kimi спросит, доверяете ли вы этой папке, — отвечайте «да».
+>
 > Знак @ показывает файлы только из той папки, где открыта сессия. Если список не появился — вы открыли сессию не в той папке.
+
+**When the project went into a subfolder** per `## Step 15`, the instruction gets one more step before «Откройте новый чат Kimi»: «В VS Code выберите Файл → Открыть папку… и откройте папку „<имя>"». A new Kimi chat starts in the folder VS Code has open, and Kimi finds the project's settings, its memory and the `@` list only from the project's own folder — so without this step all three silently go missing. When the project was built in place, leave this step out.
 
 The last paragraph is the one people need and the one that looks cuttable. Keep it: the `@` list is the only part of this that fails silently, and someone who opened the session one folder up cannot guess that from an empty list.
 
@@ -348,8 +354,8 @@ The interview collects two different things and they are never mixed up.
 
 - **Build only what Step 3 asked for.** Everything named at Step 4, and every aside about the future anywhere else in the interview, is a plan. Plans are not built: no half-finished screens, no empty tabs, no unused fields, no tables «на вырост», no settings nobody uses yet. A plan that got built is a bug in this skill, not a bonus.
 - **Plans do get a vote on the decisions that are cheap today and expensive later** — which base the project is built on, how the data is stored, and how the data access is written. That is the whole reason Step 4 exists. When a plan actually changes such a decision, say it in one plain sentence and no more: «сделаю так-то, потому что вы собираетесь потом такое-то».
-- **Every plan is written into the generated `CLAUDE.md`, section «Что учесть потом»**, per `## CLAUDE.md` in `references/templates.md`. That is what makes it work in every later conversation about this project. Without that section the plan dies with this session, exactly as the Step 14 answer would.
-- **Never put a plan into the cheat sheet as if it existed.** The cheat sheet describes what is in the folder today. A plan may appear there only in «Что говорить Клоду дальше», as a ready phrase the user can paste when they want it built.
+- **Every plan is written into the generated `AGENTS.md`, section «Что учесть потом»**, per `## AGENTS.md` in `references/templates.md`. That is what makes it work in every later conversation about this project. Without that section the plan dies with this session, exactly as the Step 14 answer would.
+- **Never put a plan into the cheat sheet as if it existed.** The cheat sheet describes what is in the folder today. A plan may appear there only in «Что говорить Kimi дальше», as a ready phrase the user can paste when they want it built.
 
 ## Tone rules
 
@@ -372,13 +378,15 @@ The rules:
 
 ## Generation
 
-Only after Step 16 was answered «делаем прямо сейчас». Fixed order, done in one pass, with no pauses for approval:
+Only after Step 16 was answered «делаем прямо сейчас». Fixed order, done in one pass, with no pauses for approval.
 
-1. Read `references/templates.md` and write `.claude/settings.local.json`. Permissions come first on purpose: they must already be in place before anything below runs a command, or the user is stopped by raw approval prompts in the middle of the work, which is exactly what `## Tone rules` forbids.
+Before step 1, one plain sentence to the user, in the register chosen at Step 14: while the project is being built, Kimi will ask for permission to do things now and then — that is expected, and answering «Yes, for this session» is fine. The settings written in step 1 only take effect from the next conversation in this folder, so this build cannot be made silent; never promise that it will be.
+
+1. Read `references/templates.md` and write `.kimi-code/local.toml`. Permissions come first on purpose: they must already be in place before anything below runs a command, or the user is stopped by raw approval prompts in the middle of the work, which is exactly what `## Tone rules` forbids.
 2. Read `references/scaffolds.md` and run the first part of `## Version control`: the check for an outer project, `git init`, `.gitignore`, and the first commit. **This is done before the project is built, not after it.** The first commit lands on an all-but-empty folder, and that is the point the user can come back to; a history that only starts once the build is finished has nothing to offer when the build went wrong. `.gitignore` is written here and nowhere else. Never skip version control on your own initiative — that section names the one case where no separate history is created, a project sitting inside a bigger project of the user's, and there the cheat sheet says so instead of promising «верни, как было».
-3. Write `CLAUDE.md` and the human cheat sheet from `references/templates.md`, then commit.
+3. Write `AGENTS.md` and the human cheat sheet from `references/templates.md`, then commit.
 4. Build the project itself in the shape chosen at Step 9, on the base the rules in `references/scaffolds.md` select, with the look `## Design reference` prescribes — then commit.
-5. Reconcile the three written files with what was actually built. This step always runs — it is not a check you perform only when you suspect something changed. Re-open `CLAUDE.md`, the cheat sheet and `.claude/settings.local.json`, and compare, line by line, against what is now on disk and against the shape that actually got built: every file name, the launch command, every path, and every line in `allow`. Fix every mismatch in the written file, not in the project. The shape and the base can both change mid-run — the real-app build finds neither Python nor Node.js on the computer and the user accepts the single-file version instead — and then all three files are wrong: the documented launch command has to become the double-click instruction, and the lines that belonged to that base have to come out of `allow`. Do not launch anything until this is done. If any file ended up with a name other than the one promised in the Step 15 summary, tell the user, in one plain sentence naming both the promised name and the real one: «Файл, который я обещал назвать "<обещанное>", назвал "<фактическое>" — так понятнее». One sentence per renamed file, not a list of changes and not an apology. A better name is welcome; a silent one leaves the user holding a summary that no longer matches their folder.
+5. Reconcile the three written files with what was actually built. This step always runs — it is not a check you perform only when you suspect something changed. Re-open `AGENTS.md`, the cheat sheet and `.kimi-code/local.toml`, and compare, line by line, against what is now on disk and against the shape that actually got built: every file name, the launch command, every path, and every line in `allow`. Fix every mismatch in the written file, not in the project. The shape and the base can both change mid-run — the real-app build finds neither Python nor Node.js on the computer and the user accepts the single-file version instead — and then all three files are wrong: the documented launch command has to become the double-click instruction, and the lines that belonged to that base have to come out of `allow`. Do not launch anything until this is done. If any file ended up with a name other than the one promised in the Step 15 summary, tell the user, in one plain sentence naming both the promised name and the real one: «Файл, который я обещал назвать "<обещанное>", назвал "<фактическое>" — так понятнее». One sentence per renamed file, not a list of changes and not an apology. A better name is welcome; a silent one leaves the user holding a summary that no longer matches their folder.
 6. Launch the result and verify it, per `## Verification` — then commit. That commit carries the fixes from step 5 as well.
 7. Give the final report, per `## Final report`.
 
@@ -392,9 +400,9 @@ Mandatory, not optional.
 
 - Actually launch the result. Never write "done" without launching it.
 - Single-file shape: open the HTML file in the browser and confirm the page renders and the main action works.
-- Real-app shape: install the dependencies, then start it with the one command documented in `CLAUDE.md` and the cheat sheet — the same command, character for character, not a variant of it — open the browser at the documented address, and confirm the page renders.
+- Real-app shape: install the dependencies, then start it with the one command documented in `AGENTS.md` and the cheat sheet — the same command, character for character, not a variant of it — open the browser at the documented address, and confirm the page renders.
 - If it fails, fix it and launch again — up to three attempts, never showing the user the raw error. Report success only after a launch that worked.
-- If all three attempts fail, stop. Tell the user in plain language: what does not work, what already does work, what you will try next, and what they need to do (usually nothing — just keep talking to Claude). Never claim success, and never loop silently past three attempts.
+- If all three attempts fail, stop. Tell the user in plain language: what does not work, what already does work, what you will try next, and what they need to do (usually nothing — just keep talking to Kimi). Never claim success, and never loop silently past three attempts.
 
 **Then walk the Step 16 list, item by item.** A launch that worked proves the project starts. It does not prove the project is the one that was promised, and one satisfied glance at the page is not a check. So take the screens and the parts you named at Step 16 and go through them one at a time: a period picker is checked by picking a period, a filter by filtering, a chart by looking at whether it drew, a sortable table by sorting it.
 
@@ -406,7 +414,8 @@ Mandatory, not optional.
 
 The last thing you say in the session, after the launch check has passed and the last commit has been made — never earlier. It exists only in the branch that built something; `## Saving the plan instead of building` ends with its own instruction and gets no report on top of it.
 
-- In the user's language: what was built, where the files are, exactly how to launch it next time, exactly what to type to Claude to keep working on it, and what to do if something breaks. Point at the cheat sheet file for the details.
-- If the project went into a subfolder per `## Step 15`, name that folder here too, so the user knows where to look.
-- If there were plans at Step 4, one sentence: they are not built, they are written into the project's memory, and the next conversation about this project will already know about them. One sentence, no list — the list is in `CLAUDE.md`.
-- End on the work and nothing else. The last thing the user reads is what they now have and what to type next — no sign-off, no mention of who made this plugin, no channel, no invitation to subscribe to anything. That belongs in the plugin's own README, where someone choosing a plugin will see it, not at the end of a session someone came to for a working project.
+- In the user's language: what was built, where the files are, exactly how to launch it next time, exactly what to type to Kimi to keep working on it, and what to do if something breaks. Point at the cheat sheet file for the details.
+- If the project went into a subfolder per `## Step 15`, name that folder here too, so the user knows where to look — and tell them that before talking to Kimi about this project again they should open that folder in VS Code: «Файл → Открыть папку… → „<имя>"». Otherwise Kimi will not see the project's memory and settings.
+- Two plain sentences, always: if Kimi asks whether they trust this folder, answer «да» — otherwise the project's settings will not apply; and Kimi will sometimes ask for permission to do something — that is normal, answer «да» or «Yes, for this session». Never promise that it will not ask.
+- If there were plans at Step 4, one sentence: they are not built, they are written into the project's memory, and the next conversation about this project will already know about them. One sentence, no list — the list is in `AGENTS.md`.
+- End on the work and nothing else. The last thing the user reads is what they now have and what to type next — no sign-off, no mention of who made this skill, no channel, no invitation to subscribe to anything. That belongs in the skill's own README, where someone choosing a skill will see it, not at the end of a session someone came to for a working project.

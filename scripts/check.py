@@ -47,6 +47,7 @@ FOREIGN = [
     "approval_policy",
     "sandbox_mode",
     "acceptEdits",
+    "`.claude`",
 ]
 
 # Сам check.py не сканируется: он содержит эти строки как образцы поиска.
@@ -148,6 +149,39 @@ for p in ["Bash(npm install{, *, */**})", "Bash(npm run{, *, */**})", "Bash(node
           "Bash(.venv/bin/python{, *, */**})", "Bash(.venv/bin/pip{, *, */**})"]:
     check(p in perm, f"в таблице добавок есть {p}")
 check("Do not write `.gitignore` here" in perm, "правило «не писать .gitignore здесь» сохранено")
+
+# --- Task 4: интервью цело, добавления Kimi на месте ---
+
+scaffolds = read("references/scaffolds.md")
+for n in range(17):
+    check(re.search(rf"^## Step {n}\. ", skill, re.M) is not None, f"SKILL.md: есть «## Step {n}»")
+for anchor in ["## Interview rules", "## Generation", "## Verification", "## Final report",
+               "## Saving the plan instead of building", "## Now and later", "## Tone rules"]:
+    check(re.search(rf"^{re.escape(anchor)}", skill, re.M) is not None, f"SKILL.md: есть «{anchor}»")
+check("AskUserQuestion" in skill, "SKILL.md: виджет вопросов AskUserQuestion сохранён")
+check("Never Ask" in section(skill, "## Step 0"), "Step 0: правило про режим «Never Ask»")
+final = section(skill, "## Final report")
+saving = section(skill, "## Saving the plan instead of building")
+# Шаблон шпаргалки сам содержит заголовки «##», поэтому режем до следующего раздела файла.
+cheat = templates.split("## Cheat sheet", 1)[-1].split("## Permissions", 1)[0]
+generation = section(skill, "## Generation")
+check("trust this folder" in final and "доверяете ли вы этой папке" in cheat,
+      "отчёт и шпаргалка: фраза про доверие к папке")
+check("спросит разрешения" in cheat and "Yes, for this session" in final
+      and "Never promise that it will not ask" in final,
+      "отчёт и шпаргалка: честная строчка про подтверждения")
+check("ask for permission" in generation and "never promise" in generation,
+      "Generation: предупредить до сборки, что Kimi будет спрашивать разрешения")
+for name, text in [("Final report", final), ("Saving the plan", saving), ("шпаргалка", cheat)]:
+    check("Открыть папку" in text, f"{name}: шаг «Файл → Открыть папку» для вложенной папки")
+check("Откройте новый чат Kimi" in saving, "Saving the plan: «Откройте новый чат Kimi»")
+vc = section(scaffolds, "## Version control")
+check(".kimi-code/local.toml" in vc, "scaffolds.md: .kimi-code/local.toml в .gitignore проекта")
+step15 = section(skill, "## Step 15")
+check("`.kimi-code/`" in step15 and "home folder" in step15,
+      "Step 15: не писать .kimi-code/ в домашнюю папку")
+check("## AGENTS.md" in templates and "## Что говорить Kimi дальше" in templates,
+      "templates.md: разделы AGENTS.md и «Что говорить Kimi дальше»")
 
 print()
 if errors:

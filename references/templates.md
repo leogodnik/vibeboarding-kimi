@@ -2,8 +2,8 @@
 
 Read at generation time only, after Step 16 has been answered. There are four templates here, and which of them you fill in depends on how Step 16 was answered:
 
-- **«Делаем прямо сейчас»** — three of them, in the order `## Generation` in `SKILL.md` sets: `.kimi-code/local.toml` first, before anything runs a command, then `CLAUDE.md` and the human cheat sheet once `git init` and the first commit are done.
-- **«Сохраните план файлом»** — `.kimi-code/local.toml`, then `## Plan file`, and that is all. `CLAUDE.md` and the cheat sheet are not written in that branch: both describe a project that does not exist yet.
+- **«Делаем прямо сейчас»** — three of them, in the order `## Generation` in `SKILL.md` sets: `.kimi-code/local.toml` first, before anything runs a command, then `AGENTS.md` and the human cheat sheet once `git init` and the first commit are done.
+- **«Сохраните план файлом»** — `.kimi-code/local.toml`, then `## Plan file`, and that is all. `AGENTS.md` and the cheat sheet are not written in that branch: both describe a project that does not exist yet.
 
 How to use this file:
 
@@ -11,12 +11,12 @@ How to use this file:
 - The Russian text in the templates is reference wording, not literal output. Translate it into the Step 0 language, keeping the meaning, the tone and roughly the length. If Step 0 is Русский, use it as written.
 - `<angle brackets>` mark a placeholder you replace with the real value for this project. Never leave a placeholder, and never write the angle brackets into the generated file.
 - Fill every template from the interview answers. Do not ask the user anything more at this stage.
-- `CLAUDE.md` and the cheat sheet are written before the project itself is built (`## Generation` steps 1 and 3 in `SKILL.md`), so the scaffold does not exist on disk yet. Fill them from the plan the user confirmed at Steps 15 and 16. They are then reconciled with reality by a mandatory step that always runs after the build — `## Generation` step 5, spelled out as step 1 of `## Launch and verify` in `references/scaffolds.md`. Write your best version here; that step is what guarantees it ends up true.
+- `AGENTS.md` and the cheat sheet are written before the project itself is built (`## Generation` steps 1 and 3 in `SKILL.md`), so the scaffold does not exist on disk yet. Fill them from the plan the user confirmed at Steps 15 and 16. They are then reconciled with reality by a mandatory step that always runs after the build — `## Generation` step 5, spelled out as step 1 of `## Launch and verify` in `references/scaffolds.md`. Write your best version here; that step is what guarantees it ends up true.
 - `## Tone rules` from `SKILL.md` still applies to every word here: no jargon, short sentences, no raw error text.
 
-## CLAUDE.md
+## AGENTS.md
 
-Written to `CLAUDE.md` in the project root. It is instructions for Claude in later sessions, not a document for the user — but it is written in the user's language, because the user will open it and must be able to read it.
+Written to `AGENTS.md` in the project root. It is instructions for Kimi in later sessions, not a document for the user — but it is written in the user's language, because the user will open it and must be able to read it.
 
 Hard limits:
 
@@ -88,9 +88,9 @@ Notes on the sections:
 
 ## Cheat sheet
 
-The cheat sheet is for the human, not for Claude. It is the file the user opens when they have forgotten how to start the project. Everything in it is literal and concrete: real file names, real commands, real phrases they can copy.
+The cheat sheet is for the human, not for Kimi. It is the file the user opens when they have forgotten how to start the project. Everything in it is literal and concrete: real file names, real commands, real phrases they can copy.
 
-All five sections below always appear, in this order, in every cheat sheet: «Что это за папка», «Как запустить», «Что говорить Клоду дальше», «Если что-то сломалось», «Чего лучше не делать». Never drop one for lack of material — this is the user's only lifeline document, and a missing section is a question they will have no answer to. If a section feels thin, use the default items in the notes below.
+All five sections below always appear, in this order, in every cheat sheet: «Что это за папка», «Как запустить», «Что говорить Kimi дальше», «Если что-то сломалось», «Чего лучше не делать». Never drop one for lack of material — this is the user's only lifeline document, and a missing section is a question they will have no answer to. If a section feels thin, use the default items in the notes below.
 
 File name depends on the Step 0 language, and the file goes in the project root:
 
@@ -107,19 +107,21 @@ Template:
 <One sentence: what lives here and what it does for the user.>
 
 ## Как запустить
-<Numbered steps, literal, no assumed knowledge. Single-file shape: «Откройте папку <folder>» / «Дважды кликните по файлу <name>.html» / «Откроется браузер — это и есть ваш проект». Real-app shape: the one documented launch command, in a code block, as a single step — the same command, character for character, as in `CLAUDE.md` — plus the address to open and what the user should see.>
+<Numbered steps, literal, no assumed knowledge. Single-file shape: «Откройте папку <folder>» / «Дважды кликните по файлу <name>.html» / «Откроется браузер — это и есть ваш проект». Real-app shape: the one documented launch command, in a code block, as a single step — the same command, character for character, as in `AGENTS.md` — plus the address to open and what the user should see.>
 
-## Что говорить Клоду дальше
-Скопируйте любую строчку и вставьте в чат с Клодом:
+## Что говорить Kimi дальше
+Kimi должен быть открыт в этой папке: в VS Code — Файл → Открыть папку… → «<folder name>». Если Kimi спросит, доверяете ли вы этой папке, — отвечайте «да», иначе настройки проекта не применятся. Иногда Kimi спросит разрешения что-то сделать — это нормально, отвечайте «да» или «Yes, for this session».
+
+Скопируйте любую строчку и вставьте в чат с Kimi:
 
 - «<phrase 1>»
 - «<phrase 2>»
 - «<phrase 3>»
 
 ## Если что-то сломалось
-1. Скажите Клоду: «Сломалось, вот что я делал: …» — и опишите своими словами последние действия.
+1. Скажите Kimi: «Сломалось, вот что я делал: …» — и опишите своими словами последние действия.
 2. Не удаляйте файлы сами — почти всё чинится словами, а удалённое вернуть сложнее.
-3. <If this project keeps its own history: «Чтобы вернуть предыдущую рабочую версию, скажите Клоду: „Верни, как было до последних изменений“». If it does not: «Этот проект лежит внутри вашего большого проекта, поэтому свои старые версии он отдельно не хранит».>
+3. <If this project keeps its own history: «Чтобы вернуть предыдущую рабочую версию, скажите Kimi: „Верни, как было до последних изменений“». If it does not: «Этот проект лежит внутри вашего большого проекта, поэтому свои старые версии он отдельно не хранит».>
 4. <Only when the store is PostgreSQL — see the notes below. Otherwise this step does not exist.>
 
 ## Чего лучше не делать
@@ -129,12 +131,12 @@ Template:
 
 Notes on the sections:
 
-- «Как запустить» — the launch command here and in `CLAUDE.md` must be the same string, and both must be the command that was actually run at `## Launch and verify`. This is checked again in step 1 of that section and is the most common way a real-app project breaks for its owner.
-- «Что говорить Клоду дальше» — three to five ready phrases, written for this specific project, not generic advice. Each one must be a complete request the user can paste as is. Reference examples of the right shape and length: «Добавь на страницу график расходов по месяцам», «Сделай так, чтобы данные сохранялись после закрытия», «Поменяй цвета на более спокойные». Derive yours from what the user described at Step 3 and from what the project does not do yet. If there were plans at Step 4, one of these phrases is the first of those plans, written as a request — that is the only place a plan may appear in this file, and it is written as something to ask for, never as something the project already does.
+- «Как запустить» — the launch command here and in `AGENTS.md` must be the same string, and both must be the command that was actually run at `## Launch and verify`. This is checked again in step 1 of that section and is the most common way a real-app project breaks for its owner.
+- «Что говорить Kimi дальше» — the three opening sentences (open this folder, trust it, permission prompts are normal) always stay, with the real folder name; never drop them and never promise there will be no prompts. Then three to five ready phrases, written for this specific project, not generic advice. Each one must be a complete request the user can paste as is. Reference examples of the right shape and length: «Добавь на страницу график расходов по месяцам», «Сделай так, чтобы данные сохранялись после закрытия», «Поменяй цвета на более спокойные». Derive yours from what the user described at Step 3 and from what the project does not do yet. If there were plans at Step 4, one of these phrases is the first of those plans, written as a request — that is the only place a plan may appear in this file, and it is written as something to ask for, never as something the project already does.
 - «Если что-то сломалось» — keep all three steps and keep them in this order. The first two are the same in every project. The third depends on whether this project keeps a history of its own: `## Version control` in `references/scaffolds.md` creates one, except when the project folder sits inside a bigger project of the user's — then there is no earlier version to come back to, and the step must say so plainly instead of promising a return: «Этот проект лежит внутри вашего большого проекта, поэтому свои старые версии он отдельно не хранит». Never the word «репозиторий» — `## Tone rules` bans it. You already know which case you are in when you write this file: the project folder was fixed at Step 15, so run `git rev-parse --is-inside-work-tree` in it and write the matching sentence.
 
   The section ends after the third step — with one exception. **When the store is PostgreSQL, and only then, add a fourth step: one plain line about refilling an empty database.** `### Data` in `references/scaffolds.md` says why it is needed — that store lives outside the project folder and does not come back with «верни, как было», so a person who rolls back finds a working project with nothing on the screen. Reference wording, with the real command in it: «Если после возврата предыдущей версии в приложении стало пусто — запустите: `<команда>`». One line. Do not explain what a database is, do not say why it happened, and do not let it grow into a second line.
-- «Чего лучше не делать» — two or three items, each a concrete action in this project. Default items that almost always apply: «Не переименовывайте файлы вручную — скажите Клоду, и он переименует», «Не удаляйте папку `.claude` — в ней настройки». Add a project-specific one if there is an obvious way to break this project by hand — for the single-file shape, «Не чистите историю браузера на этой странице — в ней лежат ваши данные».
+- «Чего лучше не делать» — two or three items, each a concrete action in this project. Default items that almost always apply: «Не переименовывайте файлы вручную — скажите Kimi, и он переименует», «Не удаляйте папку `.kimi-code` — в ней настройки». Add a project-specific one if there is an obvious way to break this project by hand — for the single-file shape, «Не чистите историю браузера на этой странице — в ней лежат ваши данные».
 - **The file ends with «Чего лучше не делать».** Nothing comes after it: no sign-off, no thanks, no mention of who wrote this plugin, no telegram channel, nothing to subscribe to. This is the user's working document — the file they open when they have forgotten how to start their project — and the place for who made the plugin is the plugin's own README, where somebody choosing a plugin will actually see it.
 
 ## Permissions
@@ -317,5 +319,5 @@ Notes on the sections:
 
 - «Ответы на вопросы» is what makes the document self-sufficient. Keep every line, including the ones that look redundant next to the prose above them — a later session reads answers, not atmosphere. Where a step was skipped, say it was skipped rather than dropping the line.
 - «Из чего состоит оформление» is neither optional nor a summary. **If Step 12 brought a ready-made design description, every component it names gets its own line here** — eleven components, eleven lines. This is the same list Step 16 said out loud and the same list `## Verification` walks after a build, and it is the one part of the plan that cannot be reconstructed from anything else in the folder.
-- «Что учесть потом» follows the same rule as the section of that name in `CLAUDE.md`: plans are written down and never built, and five lines is the ceiling.
+- «Что учесть потом» follows the same rule as the section of that name in `AGENTS.md`: plans are written down and never built, and five lines is the ceiling.
 - Add no sections beyond these six. No stages, no estimates, no dates, no checkboxes, no acceptance criteria. This is a plan for one session of work, not a project management document.
